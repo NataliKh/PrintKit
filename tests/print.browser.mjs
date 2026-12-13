@@ -1,3 +1,4 @@
+import {verifyStudio} from "./studio.browser.mjs";
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
@@ -1318,6 +1319,7 @@ try {
     await page.emulateMedia({media:'screen'});
     await page.setViewportSize({width:1440,height:900});
   }
+  await verifyStudio(browser);
 } finally {
   await finishVisualReport();
   await browser.close();

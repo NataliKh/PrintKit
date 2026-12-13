@@ -55,7 +55,8 @@
   reject.onclick=()=>choose(false);
   controls.append(accept,reject);
   banner.append(copy,details,controls);
-  document.body.append(banner);
+  const shelf=document.querySelector?.("#tools");
+  if(shelf)shelf.after(banner);else document.body.append(banner);
  }
  window.printKitAnalytics={
   goal(name){
@@ -76,6 +77,6 @@
   const link=event.target.closest?.("[data-open-analytics-settings]");
   if(!link)return;
   event.preventDefault();
-  if(active)showBanner();
+  if(active){showBanner();banner.scrollIntoView?.({block:"center"})}
  });
 })();
