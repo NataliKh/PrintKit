@@ -28,3 +28,27 @@
 #paper.mono .writing-cell {background-image:none}
 #paper.mono .writing-stroke--sample {stroke:#222}
 #paper.mono .writing-stroke--trace {stroke:#888}
+
+/* Keep the same line boxes, sheet count and duplex registration across styles. */
+#paper[data-composition=notebook] .sheet-page > h2,
+#paper[data-composition=notebook] .sheet-page > .sub {text-align:left}
+#paper[data-composition=notebook] .problems>div,
+#paper[data-composition=notebook] .schedule-table td {
+ background:repeating-linear-gradient(transparent 0 calc(7mm - 1px),#d6e5f5 calc(7mm - 1px) 7mm)
+}
+#paper[data-composition=notebook] .cards--grid article.flashcard {
+ align-items:flex-start;text-align:left;background:white;border-radius:0
+}
+#paper[data-composition=notebook] .flashcard small {width:100%;border-top:1px dotted var(--sheet-accent)}
+#paper[data-composition=notebook] .habit-box {border-radius:50%}
+#paper[data-composition=notebook] .habit th.habit-name {background:white;border-bottom:1px dashed #7e7996}
+#paper[data-composition=accent] .sheet-page > h2 {text-align:right;color:var(--sheet-accent)}
+#paper[data-composition=accent] .problems>div {box-shadow:inset 0 -2px var(--sheet-border);background:var(--sheet-pale)}
+#paper[data-composition=accent] .cards--grid article.flashcard:not(.flashcard--empty) {
+ justify-content:space-evenly;background:white;box-shadow:inset 0 3mm var(--sheet-border)
+}
+#paper[data-composition=accent] .schedule-table td {text-align:left;vertical-align:top}
+#paper[data-composition=accent] .schedule-table tbody th,
+#paper[data-composition=accent] .habit th.habit-name {background:var(--sheet-accent);color:white}
+#paper.mono .sheet-page * {background-image:none!important}
+#paper.mono .sheet-page::before {border-color:#444}

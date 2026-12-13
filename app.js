@@ -116,7 +116,9 @@ function showPage(index){
  syncPage();
 }
 viewport.onscroll=()=>{
- const y=viewport.getBoundingClientRect().top+viewport.clientHeight/2;
+ const first=$("paper").firstElementChild;
+ if(!first)return;
+ const y=viewport.getBoundingClientRect().top+Math.min(viewport.clientHeight,first.getBoundingClientRect().height)/2;
  const pages=$("paper").children;
  let index=0;
  while(index+1<pages.length&&pages[index+1].getBoundingClientRect().top<=y)index++;
@@ -300,6 +302,7 @@ function generate(forceMath=false){
  // The A4 pagination measurements must not inherit mobile preview scaling.
  paper.style.transform="";
  paper.classList.toggle("mono",$("mono").checked);
+ paper.dataset.composition=({"Тетрадь":"notebook","Акцент":"accent"})[val("composition")]||"classic";
  paper.dataset.theme=({Мятный:"mint",Персиковый:"peach",Минимализм:"minimal"})[val("theme")]||"lavender";
  // Changes to density and answer-key visibility must preserve the existing questions.
  if(mode==="math"){
@@ -326,6 +329,10 @@ function generate(forceMath=false){
 }
 for(const name of ["cards","labels","diploma","schedule","habits"]){
  configs[name].unshift(["theme","Стиль оформления","select","Лавандовый|Мятный|Персиковый|Минимализм"]);
+}
+// Shared alternatives preserve the grid size and the saved math snapshot.
+for(const name of ["math","cards","schedule","habits"]){
+ configs[name].push(["composition","Макет листа","select","Классика|Тетрадь|Акцент"]);
 }
 function toggleLabelKit(){
  if(mode!=="labels")return;
@@ -444,9 +451,9 @@ function renderMathLibrary(){
  $("math-library-filters").innerHTML=grades.map(grade=>
   '<button type="button" data-math-grade="'+esc(grade)+'" aria-pressed="'+String(grade===mathLibraryGrade)+'">'+
   (grade==="all"?"Все":esc(grade))+'</button>').join("");
- $("math-library-grid").innerHTML=items.map(item=>
+ $("math-library-grid").innerHTML=items.map((item,index)=>
   '<button type="button" class="math-library-card" data-math-kit="'+esc(item.id)+'" aria-pressed="false">'+
-   '<span class="math-library-icon" aria-hidden="true">'+String(items.indexOf(item)+1)+'</span>'+
+   '<span class="math-library-icon" aria-hidden="true">'+String(index+1)+'</span>'+
    '<span class="math-library-copy"><strong>'+esc(item.title)+'</strong><small>'+esc(item.description)+'</small></span>'+
    '<span class="math-library-arrow" aria-hidden="true">↗</span></button>').join("");
  section.querySelectorAll("[data-math-grade]").forEach(button=>button.onclick=()=>{
@@ -495,9 +502,9 @@ function applyCatalogStarter(nextMode,id){
 }
 function renderStarters(){
  const items=(starterKits[mode]||[]).filter(item=>!item.collection);
- $("starter-grid").innerHTML=items.map(item=>
+ $("starter-grid").innerHTML=items.map((item,index)=>
   '<button type="button" class="starter-card" data-starter="'+esc(item.id)+'" aria-pressed="false">'+
-  '<span class="starter-icon" aria-hidden="true">'+String(items.indexOf(item)+1)+'</span>'+
+  '<span class="starter-icon" aria-hidden="true">'+String(index+1)+'</span>'+
   '<span class="starter-card-title">'+esc(item.title)+'</span>'+
   '<span class="starter-card-description">'+esc(item.description)+'</span></button>'
  ).join("");
