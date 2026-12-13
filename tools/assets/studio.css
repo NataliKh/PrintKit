@@ -148,3 +148,13 @@ nav#tabs button {flex:1}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after {scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+@media(max-width:830px){
+ html {scroll-padding-top:72px}
+ #editor-controls,#print-preview {scroll-margin-top:0}
+ .preview-badge {display:none}
+ .preview-top {align-items:center;flex-wrap:wrap}
+ .preview-top h2 {font-size:16px}
+ .preview-caption {white-space:normal}
+ .viewbar label {min-height:44px}
+ .viewbar input {height:18px;width:18px;accent-color:var(--violet)}
+}

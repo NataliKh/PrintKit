@@ -50,6 +50,7 @@ export async function verifyStudio(browser){
    }
   }
   await page.click("#nav-preview");
+  await page.waitForFunction(()=>document.querySelector("#print-preview").getBoundingClientRect().top>=document.querySelector(".mobile-workspace-nav").getBoundingClientRect().bottom);
   const snapshot=await page.innerHTML('#paper');
   await page.selectOption('#zoom','1.5');
   await page.click('#next');
