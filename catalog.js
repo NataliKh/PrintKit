@@ -26,7 +26,7 @@ function galleryCard(kit){
    '<img class="catalog-real-preview" src="./previews/'+esc(kit.type)+'-'+esc(kit.id)+'.jpg" alt="" loading="lazy" width="333" height="471">'+
    '<span class="catalog-a4">А4</span></span>'+
   '<span class="catalog-card-body"><span class="catalog-category">'+esc(galleryCategoryNames[kit.type])+'</span>'+
-  '<span class="catalog-card-title">'+esc(kit.icon)+' '+esc(kit.title)+'</span>'+
+  '<span class="catalog-card-title">'+esc(kit.title)+'</span>'+
   '<span class="catalog-card-description">'+esc(kit.description)+'</span>'+
   '<span class="catalog-card-link">Открыть шаблон <span aria-hidden="true">↗</span></span></span></button>';
 }
@@ -73,3 +73,19 @@ galleryMore.addEventListener("click",()=>{
  galleryRender();
 });
 galleryRender();
+
+// Real links still work when opened in another tab.
+document.querySelectorAll("[data-open]").forEach(link=>link.onclick=event=>{
+ if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();
+ document.querySelector('[data-tab="'+link.dataset.open+'"]').click();
+ navigateTo("editor");
+ $("title").focus({preventScroll:true});
+});
+$("groups").onclick=event=>{
+ const selected=event.target.closest("[data-group]");
+ if(!selected)return;
+ const group=selected.dataset.group;
+ for(const button of $("groups").children)button.setAttribute("aria-pressed",String(button===selected));
+ for(const item of document.querySelectorAll(".shelf > a"))item.hidden=group!=="0"&&item.dataset.kind!==group;
+};

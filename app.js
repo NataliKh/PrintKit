@@ -1,4 +1,4 @@
-const modes=["math","writing","cards","labels","diploma","schedule","habits"];const names=["➕ Математика","✏️ Прописи","🃏 Карточки","🏷️ Наклейки","🏆 Грамоты","📅 Расписание","✅ Привычки"];
+const modes=["math","writing","cards","labels","diploma","schedule","habits"];const names=["Математика","Прописи","Карточки","Наклейки","Грамоты","Расписание","Привычки"];
 const configs={math:[["grade","Класс","select","1 класс|2 класс|3 класс|4 класс|5 класс"],["topic","Тема","select","По программе класса|Сложение и вычитание|Переход через десяток|Пропущенное число|Сравнение чисел|Состав числа|Текстовые задачи|Таблица умножения|Деление без остатка|Умножение и деление|Порядок действий|Доли числа"],["pack","Печатный комплект","select","Один лист|5 занятий|10 занятий|20 занятий"],["count","Примеров на занятие","number","20"],["density","Размер примеров","select","Стандартный|Крупный|Компактный"],["level","Сложение и вычитание: тип","select","Простые|Несколько действий|Со скобками"],["max","Максимальный результат","select","10|20|50|100|200"],["key","Лист с ответами","select","Нет|Да"]],writing:[["set","Что тренируем","select","Цифры 0–9|Одна цифра|Элементы письма"],["digit","Цифра","select","0|1|2|3|4|5|6|7|8|9"],["element","Элемент","select","Все элементы|Прямые линии|Наклонные линии|Крючки|Дуги|Овалы|Волны"],["rows","Строк для тренировки","select","6|12"]],cards:[["title","Название","text","Карточки"],["items","Термин — перевод, каждый с новой строки","textarea","cat — кошка\ndog — собака\nsun — солнце"],["size","Размер карточек","select","Стандартные · 8 на листе|Крупные · 4 на листе|Компактные · 12 на листе"],["sides","Печать","select","Односторонняя|Двусторонняя"],["flip","Переворот листа","select","По длинному краю|По короткому краю"]],labels:[["kit","Вариант набора","select","Одинаковые|Школьный комплект"],["audience","Для кого","select","Один ребёнок|Несколько детей"],["name","Имя","text","Анна Иванова"],["names","Имена детей (каждое с новой строки)","textarea",""],["subtitle","Подпись","text","Мои вещи"],["count","Количество","number","18"],["layout","Макет наклеек","select","Классический|Школьный|Нежный"],["size","Размер наклеек","select","Стандартные 54 × 38 мм|Маленькие 40 × 22 мм|Крупные 80 × 48 мм"],["subjects","Предметы и количество","subjects","[{\"name\":\"Математика\",\"selected\":true,\"qty\":2},{\"name\":\"Русский язык\",\"selected\":true,\"qty\":2},{\"name\":\"Литература\",\"selected\":true,\"qty\":1},{\"name\":\"Английский язык\",\"selected\":true,\"qty\":1},{\"name\":\"Окружающий мир\",\"selected\":true,\"qty\":1},{\"name\":\"История\",\"selected\":true,\"qty\":1},{\"name\":\"Биология\",\"selected\":false,\"qty\":1},{\"name\":\"География\",\"selected\":false,\"qty\":1},{\"name\":\"Тетрадь\",\"selected\":true,\"qty\":2},{\"name\":\"Черновик\",\"selected\":true,\"qty\":2}]"]],diploma:[["kind","Тип","select","Грамота|Диплом|Сертификат"],["name","Кому","text","Анна Иванова"],["reason","За что","textarea","За отличные успехи!"],["issuer","Кто награждает","text","Классный руководитель"],["layout","Макет грамоты","select","Торжественный|Современный|Детский"]],schedule:[["title","Заголовок","text","Моё расписание"],["items","Уроки по дням через запятую (пустая строка = день без уроков)","textarea","Математика, Русский\nЧтение, Музыка\nМатематика, Английский\nРусский, Физкультура\nЧтение, Математика"]],habits:[["title","Заголовок","text","Мои привычки"],["items","Привычки по строкам","textarea","Читать\nЗарядка\nПить воду"],["days","Дней (без календаря)","number","30"],["month","Месяц","select","Без календаря|Январь|Февраль|Март|Апрель|Май|Июнь|Июль|Август|Сентябрь|Октябрь|Ноябрь|Декабрь"],["year","Год","number","2026"]]};
 
 const $=id=>document.getElementById(id);
@@ -91,17 +91,57 @@ function toggleWritingFields(){
   if(node)node.hidden=!show;
  }
 }
+// Reserve the scaled size in the scroll container. Print uses the original A4 boxes.
+const viewport=$("viewport");
+const pagePicker=$("page");
 function fit(){
- const paper=$("paper"),box=paper.parentElement;
- paper.style.transform="";
- box.style.height="";
- paper.style.transformOrigin="top center";
- if(box.clientWidth<paper.offsetWidth+20){
-  const scale=Math.min(1,(box.clientWidth-20)/paper.offsetWidth);
-  paper.style.transform="scale("+scale+")";
-  box.style.height=(paper.offsetHeight*scale+20)+"px";
- }
+ const paper=$("paper"),frame=paper.parentElement;
+ const scale=$("zoom").value==="fit"
+  ?Math.min(1,Math.max(1,viewport.clientWidth-24)/paper.offsetWidth)
+  :Number($("zoom").value);
+ paper.style.transform="scale("+scale+")";
+ frame.style.width=Math.ceil(paper.offsetWidth*scale)+"px";
+ frame.style.height=Math.ceil(paper.offsetHeight*scale)+"px";
 }
+function syncPage(){
+ const index=pagePicker.selectedIndex;
+ $("prev").disabled=index<=0;
+ $("next").disabled=index>=pagePicker.length-1;
+}
+function showPage(index){
+ const sheet=$("paper").children[index];
+ if(!sheet)return;
+ pagePicker.selectedIndex=index;
+ viewport.scrollTop+=sheet.getBoundingClientRect().top-viewport.getBoundingClientRect().top-14;
+ syncPage();
+}
+viewport.onscroll=()=>{
+ const y=viewport.getBoundingClientRect().top+viewport.clientHeight/2;
+ const pages=$("paper").children;
+ let index=0;
+ while(index+1<pages.length&&pages[index+1].getBoundingClientRect().top<=y)index++;
+ pagePicker.selectedIndex=index;
+ syncPage();
+};
+$("prev").onclick=()=>showPage(pagePicker.selectedIndex-1);
+$("next").onclick=()=>showPage(pagePicker.selectedIndex+1);
+pagePicker.onchange=()=>showPage(pagePicker.selectedIndex);
+$("zoom").onchange=()=>{
+ fit();
+ viewport.scrollLeft=0;
+ showPage(pagePicker.selectedIndex);
+};
+$("mono").checked=!!data.monochrome;
+$("mono").onchange=()=>{
+ data.monochrome=$("mono").checked;
+ $("paper").classList.toggle("mono",data.monochrome);
+ save();
+ updatePrintStatus();
+};
+$("quick-print").onclick=()=>{
+ if($("print").disabled&&!inputTimer)$("print-status").focus();
+ else $("print").onclick();
+};
 function pageWord(n){
  if(n%10===1&&n%100!==11)return "страница";
  if(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))return "страницы";
@@ -259,6 +299,7 @@ function generate(forceMath=false){
  const paper=$("paper");
  // The A4 pagination measurements must not inherit mobile preview scaling.
  paper.style.transform="";
+ paper.classList.toggle("mono",$("mono").checked);
  paper.dataset.theme=({Мятный:"mint",Персиковый:"peach",Минимализм:"minimal"})[val("theme")]||"lavender";
  // Changes to density and answer-key visibility must preserve the existing questions.
  if(mode==="math"){
@@ -274,6 +315,10 @@ function generate(forceMath=false){
  paginateSchedulePages(paper);
  paginateHabitPages(paper);
  const count=paper.querySelectorAll(".sheet-page").length;
+ if(pagePicker.length!==count){
+  pagePicker.replaceChildren(...Array.from({length:count},(_,i)=>new Option((i+1)+" / "+count,i)));
+ }
+ syncPage();
  $("page-count").textContent=count+" "+pageWord(count)+" · А4";
  fit();
  cancelAnimationFrame(statusFrame);
@@ -401,7 +446,7 @@ function renderMathLibrary(){
   (grade==="all"?"Все":esc(grade))+'</button>').join("");
  $("math-library-grid").innerHTML=items.map(item=>
   '<button type="button" class="math-library-card" data-math-kit="'+esc(item.id)+'" aria-pressed="false">'+
-   '<span class="math-library-icon" aria-hidden="true">'+esc(item.icon)+'</span>'+
+   '<span class="math-library-icon" aria-hidden="true">'+String(items.indexOf(item)+1)+'</span>'+
    '<span class="math-library-copy"><strong>'+esc(item.title)+'</strong><small>'+esc(item.description)+'</small></span>'+
    '<span class="math-library-arrow" aria-hidden="true">↗</span></button>').join("");
  section.querySelectorAll("[data-math-grade]").forEach(button=>button.onclick=()=>{
@@ -452,7 +497,7 @@ function renderStarters(){
  const items=(starterKits[mode]||[]).filter(item=>!item.collection);
  $("starter-grid").innerHTML=items.map(item=>
   '<button type="button" class="starter-card" data-starter="'+esc(item.id)+'" aria-pressed="false">'+
-  '<span class="starter-icon" aria-hidden="true">'+esc(item.icon)+'</span>'+
+  '<span class="starter-icon" aria-hidden="true">'+String(items.indexOf(item)+1)+'</span>'+
   '<span class="starter-card-title">'+esc(item.title)+'</span>'+
   '<span class="starter-card-description">'+esc(item.description)+'</span></button>'
  ).join("");
@@ -544,6 +589,7 @@ function deleteSavedSet(id){
  savedMessage("Набор «"+entry.name+"» удалён.");
 }
 function render(){
+ viewport.scrollTo(0,0);
  clearTimeout(inputTimer);
  $("tabs").innerHTML=modes.map((name,i)=>'<button aria-current="'+(name===mode)+'" data-tab="'+name+'">'+names[i]+'</button>').join("");
  document.querySelectorAll("[data-tab]").forEach(btn=>btn.onclick=()=>{
@@ -551,6 +597,7 @@ function render(){
   save();
   mode=btn.dataset.tab;
   render();
+  document.querySelector('[data-tab][aria-current="true"]').focus({preventScroll:true});
  });
  $("title").textContent=names[modes.indexOf(mode)];
  $("regenerate").textContent=mode==="math"?"↻ Новые примеры":"↻ Обновить лист";
@@ -615,6 +662,8 @@ $("regenerate").onclick=()=>{clearTimeout(inputTimer);chooseStarter(null);genera
 $("reset").onclick=()=>{
  clearTimeout(inputTimer);
  delete data[mode];
+ $("zoom").value="fit";
+ $("mono").checked=data.monochrome=false;
  if(mode==="math"){currentMath=null;currentMathSignature="";}
  render();
 };

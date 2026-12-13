@@ -1,0 +1,30 @@
+@media print {
+ .intro,#tools,.faq,.viewbar {display:none!important}
+ .frame {width:auto!important;height:auto!important}
+}
+
+/* Change ink, never the positions of the cut lines or duplex pairs. */
+#paper .sheet-page {print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#paper .sheet-page:not(.diploma-page)::before {
+ content:"";position:absolute;top:13mm;left:18mm;width:17mm;
+ border-top:1mm solid var(--sheet-accent)
+}
+#paper .math-page .problems>div {border-bottom:1px dotted #b9b1ce}
+#paper .cards-page .cards--grid article.flashcard {border-style:dashed}
+#paper .labels--soft article {border-radius:8mm 2mm}
+#paper .diploma--formal {outline:1px solid var(--sheet-accent);outline-offset:-12px}
+#paper .diploma--modern {text-align:left;align-items:flex-start;padding-inline:12mm}
+#paper .diploma--modern b {max-width:100%;border-bottom:2px solid var(--sheet-border)}
+#paper .schedule-table thead th:nth-child(3n) {background:#d9f3ea;color:#164c40}
+#paper .schedule-table thead th:nth-child(3n+1) {background:#ffead6;color:#633f2a}
+#paper .habit tr:nth-child(even) td:not(.habit-weekend) {background:#f8f8fb}
+#paper .writing-row-caption {color:#423268}
+#paper.mono {--sheet-accent:#222;--sheet-pale:white;--sheet-border:#777}
+#paper.mono .sheet-page *,#paper.mono .sheet-page *::before {
+ color:#111!important;background-color:transparent!important;
+ border-color:#777!important;box-shadow:none!important
+}
+#paper.mono .habit .habit-weekend {background-color:#eee!important}
+#paper.mono .writing-cell {background-image:none}
+#paper.mono .writing-stroke--sample {stroke:#222}
+#paper.mono .writing-stroke--trace {stroke:#888}
