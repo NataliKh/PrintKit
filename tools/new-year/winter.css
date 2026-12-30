@@ -45,3 +45,5 @@ article span::after {content:'';flex:1;border-bottom:1px solid #8794ab}
  body,main {display:block;margin:0;padding:0;width:210mm;background:white}
  .paper {box-shadow:none;padding:12mm;height:296mm;width:210mm;break-inside:avoid}
 }
+header a {display:flex;align-items:center;gap:6px;letter-spacing:-.04em}
+header svg {width:32px;height:32px;background:#5d40ce;border-radius:8px}

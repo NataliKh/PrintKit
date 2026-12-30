@@ -84,7 +84,9 @@ try{
  await winter.clock.setFixedTime(new Date('2026-12-30T12:00:00Z'));
  await winter.goto(new URL('index.html',base).href);
  assert.ok(await winter.locator('.seasonal').isVisible());
- await winter.locator('.seasonal .studio-link').click();
+ const holidayPath=await winter.locator('.seasonal .studio-link').getAttribute('href');
+ assert.equal(holidayPath,'./tools/new-year/');
+ await winter.goto(new URL(holidayPath+'index.html',base).href);
  for(const id of ['tags','wishes','games']){
    await winter.locator('nav a[href="#'+id+'"]').click();
    await winter.reload();
