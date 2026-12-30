@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -79,6 +80,29 @@ try{
  assert.equal(await page.locator('a[href="./legal.html"]').count(),1);
  assert.equal(await page.locator('a[href="./privacy.html"]').count(),1);
  console.log('SEO PASS copyright pages, consent-first Yandex Metrica activation and withdrawal');
+ const winter = await browser.newPage({viewport:{width:360,height:800}});
+ await winter.clock.setFixedTime(new Date('2026-12-30T12:00:00Z'));
+ await winter.goto(new URL('index.html',base).href);
+ assert.ok(await winter.locator('.seasonal').isVisible());
+ await winter.locator('.seasonal .studio-link').click();
+ for(const id of ['tags','wishes','games']){
+   await winter.locator('nav a[href="#'+id+'"]').click();
+   await winter.reload();
+   assert.equal(await winter.locator('#'+id+' article:visible').count(),12);
+   assert.ok(await winter.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+   await winter.emulateMedia({media:'print'});
+   assert.equal(await winter.locator('article:visible').count(),12);
+   assert.ok(await winter.locator('article:visible').evaluateAll(cards=>cards.every(card=>
+     card.scrollWidth<=card.clientWidth+1 && card.scrollHeight<=card.clientHeight+1 &&
+     card.querySelector('img').naturalWidth>0)));
+   const pdf=await winter.pdf({preferCSSPageSize:true});
+   const info=execFileSync('pdfinfo',['-'],{input:pdf,encoding:'utf8'});
+   assert.match(info,/^Pages:\s+1\s*$/m);
+   const size=info.match(/Page size:\s+([\d.]+) x ([\d.]+) pts/);
+   assert.ok(size && Math.abs(size[1]-595.276)<1 && Math.abs(size[2]-841.89)<1);
+   await winter.emulateMedia({media:'screen'});
+ }
+ await winter.close();
 }finally{
  await browser.close();
 }

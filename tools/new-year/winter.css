@@ -1,0 +1,47 @@
+* {box-sizing:border-box}
+body {margin:0;color:#24213e;background:#f6f5fd;font:16px/1.5 Arial,sans-serif}
+header,main {width:min(1150px,93%);margin:auto}
+header {display:flex;align-items:center;justify-content:space-between;padding:20px 0;font-size:13px}
+header a {font-size:21px;font-weight:bold}
+a {color:#5535bd;text-decoration:none}
+a:hover {text-decoration:underline}
+main {display:grid;grid-template-columns:36% 60%;gap:4%;padding:28px 0 64px}
+.controls {position:sticky;top:24px;align-self:start}
+h1,h2 {line-height:1.08;letter-spacing:-.04em;margin:0}
+h1 {font-size:clamp(34px,4.2vw,55px)}
+p {color:#545267;margin:12px 0 20px}
+nav,.actions {display:flex;gap:8px;flex-wrap:wrap}
+nav a,button {border:1px solid #d6cfeb;background:white;border-radius:12px;padding:12px;color:#403569;font:bold 15px Arial;cursor:pointer}
+nav a {width:100%;padding:16px}
+nav a[aria-current] {background:#e8e2ff;border-color:#6544d5;color:#5033b2}
+nav a[aria-current]::after {content:'✓';float:right}
+.actions {margin-top:22px}
+#print {background:#5d40ce;color:white;border-color:#5d40ce}
+button:hover {filter:brightness(.93)}
+output {display:block;color:#10625b;font-size:14px;min-height:26px}
+summary {cursor:pointer;color:#5436b6}
+.paper {container-type:inline-size;background:white;box-shadow:0 6px 32px #32246314;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);aspect-ratio:210/297;padding:5.7%}
+article {border:1px dashed #99a2b3;margin:-.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.6cqw;font-size:2cqw;line-height:1.28;text-wrap:pretty;color:#24213e}
+article b {font:bold 2.45cqw Georgia,serif;color:#10625b;margin:.6cqw 0 1.2cqw}
+article:nth-child(3n+2) b {color:#a73542}
+article:nth-child(3n) b {color:#5033a5}
+article img {width:8cqw;height:8cqw}
+#tags img {width:12cqw;height:12cqw}
+article span {width:94%;display:flex;gap:1cqw;font-size:1.8cqw;margin-top:1.7cqw}
+article span::after {content:'';flex:1;border-bottom:1px solid #8794ab}
+@media screen and (max-width:850px) {
+ main {display:block;padding-top:8px}
+ .controls {position:static;margin-bottom:24px}
+ nav a,button {width:auto;padding:12px 8px;font-size:14px}
+ nav a[aria-current]::after {content:none}
+ .actions {margin-top:12px}
+ header span {font-size:11px}
+ header a {font-size:17px}
+ h2 {font-size:21px}
+}
+@page {size:A4 portrait;margin:0}
+@media print {
+ header,.controls,h2,p {display:none}
+ body,main {display:block;margin:0;padding:0;width:210mm;background:white}
+ .paper {box-shadow:none;padding:12mm;height:296mm;width:210mm;break-inside:avoid}
+}
